@@ -210,4 +210,4 @@ JSON 格式不支援註解，各欄位說明如下：
 
 ## 授權
 
-本專案以 [MIT License](LICENSE) 授權。使用前請將 `LICENSE` 中的 `YOUR NAME` 改成你自己的名字。
+本專案以 [MIT License](LICENSE) 授權。
