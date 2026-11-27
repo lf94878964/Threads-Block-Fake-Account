@@ -1,4 +1,5 @@
-# Threads Fake Follower Blocker
+# 自動化封鎖 Threads 假帳號粉絲
+![](https://github.com/lf94878964/image/blob/main/%E8%9E%A2%E5%B9%95%E6%93%B7%E5%8F%96%E7%95%AB%E9%9D%A2%202026-11-27%20194229.png?raw=true)
 
 自動檢查自己 Threads 帳號最新的粉絲，把粉絲數過少（預設少於 10 位）的帳號視為假帳號並封鎖的 Python 腳本。每次處理的結果都會寫入紀錄檔，重新啟動後不會重複檢查。
 
@@ -25,13 +26,6 @@
 > **遠端偵錯埠的安全性**
 > 啟動 Chrome 時開啟的 `--remote-debugging-port` 允許任何能連到該埠的程式完整控制該 Chrome。請只綁定在本機（預設即是），不要對外網路開放，並使用專用的 `--user-data-dir`，不要用你日常使用的 Chrome 設定檔。用完後關閉該 Chrome。
 
-> [!WARNING]
-> **不要把登入資料與紀錄上傳到 GitHub**
-> `--user-data-dir` 指向的資料夾（例如 `chrome-threads`）內含登入 Cookie。`records.csv` 內含其他使用者的帳號名稱，`debug_block.png` 截圖可能包含帳號資訊。這些都不可以被提交到公開儲存庫。專案附的 `.gitignore` 已排除這些檔案，請不要移除。
-
-> [!WARNING]
-> **上傳前檢查 config.json**
-> 如果你在 `config.json` 填了真實帳號，上傳前請改回範本值 `your_username`，除非你願意公開。
 
 > [!NOTE]
 > **介面改版**
