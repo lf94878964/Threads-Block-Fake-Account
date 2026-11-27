@@ -1,11 +1,3 @@
-"""
-Threads 假粉絲自動封鎖腳本
-
-用法與完整說明請看 README.md。設定寫在 config.json，處理紀錄寫在 records.csv。
-
-    python block.py
-    python block.py --config 其他設定檔.json
-"""
 import argparse
 import csv
 import json
@@ -42,7 +34,6 @@ COUNT_STRICT = re.compile(
 )
 BLOCK_TEXT = re.compile(r"^(封鎖|Block)$")
 
-# 取出名單中所有帳號名稱（依顯示順序、去重）
 JS_USERNAMES = """
 (root) => {
   const names = [];
@@ -54,7 +45,6 @@ JS_USERNAMES = """
 }
 """
 
-# 找出「粉絲數那一列」右側的所有圖示（Instagram、鈴鐺、⋯），依 x 由左到右排序
 JS_ROW_SVGS = """
 ({cy, minX}) => {
   const out = [];
@@ -74,7 +64,7 @@ def log(msg):
     print(f"[{datetime.now():%H:%M:%S}] {msg}", flush=True)
 
 
-# ---------------------------------------------------------------- 設定檔
+
 
 def load_config(path):
     path = Path(path)
@@ -120,19 +110,9 @@ def load_config(path):
     return cfg
 
 
-# ---------------------------------------------------------------- 紀錄
+
 
 class Records:
-    """把每次處理的結果追加寫入 CSV，重新啟動後會讀回，不會重複檢查同一個帳號。
-
-    action 欄位：
-      normal   粉絲數足夠，視為正常帳號
-      blocked  已封鎖
-      dry_run  試跑模式下判定為假帳號（沒有真的封鎖）
-      skipped  多次讀不到粉絲數，已略過
-      failed   判定為假帳號但封鎖流程失敗
-    """
-
     FIELDS = ["time", "username", "followers", "action", "note"]
 
     def __init__(self, path):
@@ -151,8 +131,6 @@ class Records:
                     self.last_action[user] = action
 
     def done_users(self, dry_run):
-        """啟動時要視為「已處理」的帳號。
-        試跑紀錄只在試跑模式下算已處理；正式模式要重新處理它們。"""
         done = {"normal", "blocked", "skipped"}
         if dry_run:
             done.add("dry_run")
@@ -175,7 +153,7 @@ class Records:
         self.last_action[username] = action
 
 
-# ---------------------------------------------------------------- 頁面操作
+
 
 def parse_followers(text):
     m = COUNT_LOOSE.search(text or "")
@@ -188,7 +166,6 @@ def parse_followers(text):
 
 
 def open_follower_list(page):
-    """在我的個人頁點「位粉絲」，回傳名單視窗"""
     page.get_by_text(re.compile(r"位粉絲|followers?", re.I)).first.click(timeout=8000)
     dialog = page.locator('div[role="dialog"]').first
     dialog.wait_for(timeout=8000)
@@ -198,7 +175,6 @@ def open_follower_list(page):
 
 
 def read_follower_count(page):
-    """在對方個人頁讀取粉絲數，讀不到回傳 None"""
     for pattern in (COUNT_STRICT, re.compile(r"位粉絲|followers?", re.I)):
         try:
             loc = page.get_by_text(pattern).first
@@ -212,9 +188,6 @@ def read_follower_count(page):
 
 
 def block_current_profile(page, username):
-    """目前在對方個人頁：⋯ -> 封鎖 -> 確認。成功回傳 True"""
-    # 1) 點個人檔案區的「⋯」。頁面上的圖示沒有文字標籤，改用位置判斷：
-    #    它是「N位粉絲」同一列最右邊的圖示（左邊依序是 Instagram、鈴鐺）。
     page.evaluate("window.scrollTo(0, 0)")
     count_loc = None
     for pattern in (COUNT_STRICT, re.compile(r"位粉絲|followers?", re.I)):
@@ -234,7 +207,7 @@ def block_current_profile(page, username):
         )
     opened = False
     if icons:
-        pt = icons[-1]  # 最右邊的圖示 = ⋯
+        pt = icons[-1]  
         page.mouse.click(pt["x"], pt["y"])
         try:
             page.get_by_text(BLOCK_TEXT).first.wait_for(timeout=2500)
@@ -251,10 +224,8 @@ def block_current_profile(page, username):
             pass
         return False
 
-    # 2) 點選單裡的「封鎖」
     page.get_by_text(BLOCK_TEXT).first.click(timeout=3000)
 
-    # 3) 確認視窗：標題是「封鎖<帳號>？」，確認帳號正確才按
     try:
         page.get_by_text(
             re.compile(rf"^(封鎖|Block)\s*{re.escape(username)}\s*[？?]$")
@@ -269,7 +240,6 @@ def block_current_profile(page, username):
 
 
 def close_extra_tabs(main_page, extra):
-    """關掉操作過程中意外開出的分頁（例如誤點到 Instagram 連結）"""
     for pg in list(extra):
         if pg is not main_page and not pg.is_closed():
             try:
@@ -286,7 +256,6 @@ def print_summary(stats, records):
     log(f"完整紀錄：{records.path}")
 
 
-# ---------------------------------------------------------------- 主流程
 
 def main():
     ap = argparse.ArgumentParser(description="Threads 假粉絲自動封鎖")
@@ -300,7 +269,7 @@ def main():
     profile_url = f"{BASE}/@{my_username}"
 
     records = Records(cfg["records_file"])
-    checked = records.done_users(dry_run)  # 已處理過的帳號（含歷史紀錄）
+    checked = records.done_users(dry_run)  
     fail_count = {}
     block_times = []
     stats = Counter()
@@ -316,7 +285,7 @@ def main():
             print("連不上 Chrome。請先照 README 用 --remote-debugging-port 開啟 Chrome。")
             return
         ctx = browser.contexts[0]
-        extra = []  # 程式操作中意外開出的分頁
+        extra = []
         ctx.on("page", lambda pg: extra.append(pg))
         page = ctx.new_page()
         page.goto(BASE + "/")
@@ -327,7 +296,6 @@ def main():
                 target = None
                 close_extra_tabs(page, extra)
                 try:
-                    # F5：回到我的個人頁並重新整理，再開啟粉絲名單
                     page.goto(profile_url, wait_until="domcontentloaded")
                     page.wait_for_timeout(1200)
 
@@ -383,13 +351,11 @@ def main():
                                     checked.add(target)
                                     stats["failed"] += 1
 
-                        # 有處理到帳號：馬上回我的頁面、重開名單，不用等
                         continue
 
                 except Exception as e:
                     log(f"本輪發生錯誤，稍後重試：{e}")
 
-                # 名單裡沒有新帳號：隨機等待後再 F5
                 time.sleep(random.uniform(cfg["refresh_min"], cfg["refresh_max"]))
 
         except KeyboardInterrupt:
