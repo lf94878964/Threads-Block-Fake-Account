@@ -1,0 +1,15 @@
+# 登入資料（內含 Cookie）
+chrome-threads/
+threads_profile/
+
+# 處理紀錄（含其他使用者的帳號名稱）與除錯截圖
+records.csv
+debug_block.png
+
+# Python
+__pycache__/
+*.pyc
+
+# 作者
+threads_block.py 
+muraconfig.json

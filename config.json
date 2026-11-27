@@ -1,0 +1,11 @@
+{
+  "my_username": "your_username",
+  "debug_port": 9222,
+  "threshold": 10,
+  "check_top_n": 10,
+  "refresh_min": 4,
+  "refresh_max": 10,
+  "max_blocks_per_hour": 60,
+  "dry_run": true,
+  "records_file": "records.csv"
+}
